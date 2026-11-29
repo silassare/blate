@@ -17,7 +17,6 @@ use Blate\Exceptions\BlateParserException;
 use Blate\Helpers\Helpers;
 use Blate\Token;
 use Override;
-use PHPUtils\FS\PathUtils;
 use PHPUtils\Str;
 
 /**
@@ -49,12 +48,10 @@ class BlockImportRaw extends Block
 
 		$blate = $this->parser->getBlate();
 
-		$abs_path = PathUtils::resolve($blate->getSrcDir(), Helpers::unquote($path_token->getValue()));
-
 		$this->parser->writeCode(
 			\PHP_EOL . Str::interpolate(
 				'echo Blate::loadFile({abs_path});',
-				['abs_path' => $this->parser->phpStringLiteral($abs_path)]
+				['abs_path' => $this->parser->pathCode($blate->getSrcDir(), Helpers::unquote($path_token->getValue()))]
 			) . \PHP_EOL
 		);
 

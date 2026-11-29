@@ -18,7 +18,6 @@ use Blate\Expressions\Expression;
 use Blate\Helpers\Helpers;
 use Blate\Token;
 use Override;
-use PHPUtils\FS\PathUtils;
 use PHPUtils\Str;
 
 /**
@@ -53,7 +52,7 @@ class BlockImport extends Block
 
 		$blate = $this->parser->getBlate();
 
-		$abs_path = PathUtils::resolve($blate->getSrcDir(), Helpers::unquote($path_token->getValue()));
+		$path = Helpers::unquote($path_token->getValue());
 
 		// A template may import itself. It is how a tree is rendered: the partial that renders one
 		// node imports itself for that node's children, under a condition on the data, and what
@@ -75,7 +74,7 @@ class BlockImport extends Block
 				. '{instance_var}->run({context_var});' . "\n",
 			[
 				'blate_var'    => $blate_var,
-				'abs_path'     => $this->parser->phpStringLiteral($abs_path),
+				'abs_path'     => $this->parser->pathCode($blate->getSrcDir(), $path),
 				'instance_var' => $instance_var,
 				'context_var'  => $context_var,
 				'context'      => $context,

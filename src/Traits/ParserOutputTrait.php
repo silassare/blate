@@ -15,7 +15,9 @@ namespace Blate\Traits;
 
 use Blate\Blate;
 use Blate\TypedStack;
+use PHPUtils\FS\PathUtils;
 use PHPUtils\Store\Store;
+use PHPUtils\Str;
 
 /**
  * Trait ParserOutputTrait.
@@ -162,6 +164,33 @@ trait ParserOutputTrait
 	public function phpStringLiteral(string $str): string
 	{
 		return \var_export($str, true);
+	}
+
+	/**
+	 * The PHP expression of the file a template names (`{@import}`, `{@import_raw}`, `{@extends}`):
+	 * resolved now where nothing can change what it resolves to, and when the template runs where a
+	 * resolver of the caller's decides (`oz://...`).
+	 *
+	 * A path with a protocol is the caller's to resolve, and what it resolves to may change after
+	 * the template is compiled -- a project adding a file that overrides one of the framework's, a
+	 * request in another scope looking up another set of sources -- while the compiled template is
+	 * kept for as long as its own source is unchanged. Resolved at compile time, the template went
+	 * on naming the first file it found. A plain path is resolved against the template's directory,
+	 * which no later file changes.
+	 *
+	 * @param string $dir  the directory the path is relative to
+	 * @param string $path the path as the template wrote it
+	 */
+	public function pathCode(string $dir, string $path): string
+	{
+		if (1 === \preg_match('~^\w+://~', $path)) {
+			return Str::interpolate('\\PHPUtils\\FS\\PathUtils::resolve({dir}, {path})', [
+				'dir'  => $this->phpStringLiteral($dir),
+				'path' => $this->phpStringLiteral($path),
+			]);
+		}
+
+		return $this->phpStringLiteral(PathUtils::resolve($dir, $path));
 	}
 
 	/**

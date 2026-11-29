@@ -87,7 +87,8 @@ class BlockExtends extends Block
 
 		$blate = $this->parser->getBlate();
 
-		$abs_path = PathUtils::resolve($blate->getSrcDir(), Helpers::unquote($path_token->getValue()));
+		$path     = Helpers::unquote($path_token->getValue());
+		$abs_path = PathUtils::resolve($blate->getSrcDir(), $path);
 
 		// Still refused here, where an import of itself is not: an extends holds only slots and is
 		// the whole template, so it cannot be put under a condition on the data the way the import
@@ -119,7 +120,7 @@ class BlockExtends extends Block
 				. '{context_var} = $this->createExtendsContext({blate_var}, {context});' . "\n",
 			[
 				'blate_var'    => $extended_blate_var,
-				'abs_path'     => $this->parser->phpStringLiteral($abs_path),
+				'abs_path'     => $this->parser->pathCode($blate->getSrcDir(), $path),
 				'instance_var' => $extended_instance_var,
 				'context_var'  => $extended_context_var,
 				'context'      => $context,

@@ -7,6 +7,13 @@ before it is its history.
 
 ### Fixed
 
+- **A file named through a caller's resolver is the one it answers when the template runs.**
+  `{@import}`, `{@import_raw}` and `{@extends}` resolved a path like `oz://oz.theme.css` once, when
+  the template was compiled, and the compiled template kept naming that file for as long as its own
+  source was unchanged: a file a project added later to override it, or another set of sources for
+  another request, was never read. A path with a protocol is now resolved when the template runs; a
+  plain path, which no later file can change, is still resolved once (`pathCode()`). A template
+  compiled before this keeps its old code until it is compiled again.
 - **`??` answers for a key missing below the top level.** `{a.b ?? 'x'}` threw when `a` had no
   `b`: a chain step raised the error before the operator was reached, so `??` caught only a
   missing top-level name. A step that finds nothing now holds the error, `->val()` throws it as
